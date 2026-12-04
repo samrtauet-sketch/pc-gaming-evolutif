@@ -130,6 +130,14 @@ button{font:inherit;cursor:pointer}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .presets button{font-size:.82rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .presets button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.presets button.out:not(.on),#ptable tr.out{opacity:.45}
+.budget{display:grid;gap:8px;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.brow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.budget input[type=number]{width:6.5em;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.bopt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.bopt:first-of-type{border-top:0}
+.bopt .bl{font-weight:700;min-width:11em}
+.bopt button{font:inherit;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
 /* Tables */
 .tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
@@ -285,9 +293,18 @@ details.why p{margin-top:8px}
     <h2 id="h-build">Compose ton PC</h2>
   </div>
   <div class="presets" id="presets" role="group" aria-label="Configs toutes prêtes"></div>
+  <div class="budget" id="budget">
+    <div class="brow">
+      <span class="eyebrow">Mon budget</span>
+      <label>de <input type="number" id="b-min" inputmode="numeric" min="0" step="50" placeholder="0" autocomplete="off" aria-label="Budget minimum en euros"> €</label>
+      <label>à <input type="number" id="b-max" inputmode="numeric" min="0" step="50" placeholder="800" autocomplete="off" aria-label="Budget maximum en euros"> €</label>
+      <label class="toggle"><input type="checkbox" id="b-risk" autocomplete="off"> <span>annonces à risque comprises</span></label>
+    </div>
+    <div class="small" id="b-out" aria-live="polite"></div>
+  </div>
   <div class="filters" role="search" aria-label="Filtrer les offres">
     <div class="frow">
-      <input type="search" id="f-q" autocomplete="off" placeholder="Rechercher : RX 6800, Vengeance, Paris…" aria-label="Rechercher une pièce" autocomplete="off">
+      <input type="search" id="f-q" autocomplete="off" placeholder="Rechercher : RX 6800, Vengeance, Paris…" aria-label="Rechercher une pièce">
       <label class="small muted" for="f-max">Prix max par pièce</label>
       <select id="f-max" autocomplete="off"><option value="0">Sans limite</option><option value="50">50 €</option><option value="100">100 €</option><option value="150">150 €</option><option value="200">200 €</option><option value="300">300 €</option><option value="400">400 €</option></select>
     </div>
@@ -308,6 +325,7 @@ details.why p{margin-top:8px}
         <strong class="num" id="t-total">–</strong>
         <span class="small muted" id="t-sub">–</span>
         <span class="small muted" id="t-dec"></span>
+        <span class="small" id="t-bud"></span>
         <details id="t-detail"><summary>Détail du prix pièce par pièce</summary><div class="tbl" style="margin-top:6px"><table class="costd" id="t-costd"></table></div></details>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -716,7 +734,7 @@ const PRESETS=[
  {name:"RX 6750 XT 12 Go",tag:"Plus de mémoire vidéo (12 Go) pour les jeux récents, avec Ryzen 7 5700X, 32 Go et 1 To",sel:{cpu:"r5700xv",ram:"r32rgb",gpu:"g6750xt",psu:"a650",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
  {name:"RX 6800 XT",tag:"1440p ultra, mais la carte est à Vichy : demande l'envoi au vendeur",sel:{cpu:"r5600xv",ram:"r32rgb",gpu:"g6800xt",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
  {name:"Maximum AM4",tag:"5800X3D + RX 6800 XT, vendeurs loin de Vincennes : livraison à confirmer",sel:{cpu:"r5800",ram:"r32rgb",gpu:"g6800xt",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
- {name:"RX 6800 à 230 €",tag:"La meilleure perf par euro, mais annonce à vérifier : main propre avec test",sel:{cpu:"r5600xv",ram:"r16lpxw",gpu:"g6800",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
+ {name:"RX 6800 à 230 €",tag:"La meilleure perf par euro, mais annonce à vérifier : main propre avec test, accompagné d'un adulte",sel:{cpu:"r5600xv",ram:"r16lpxw",gpu:"g6800",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
  {name:"Ultra-éco",tag:"Le plus petit budget, mais annonces à vérifier",sel:{cpu:"r3600e",ram:"r16lpx24",gpu:"g2060",psu:"cx550",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}}
 ];
 
@@ -793,7 +811,7 @@ const SPECS=Object.assign(SPECS_X,{
  wingrey:["Clé Windows 11 Pro revendue (marché gris)","Peut être désactivée par Microsoft","Pas de support officiel"],
  winoem:["Windows 11 Pro, licence OEM légale","Liée au PC (non transférable)"],
  eaton:["6 prises françaises","Parafoudre (protection contre les surtensions)","Interrupteur"],
- notools:["Un tournevis cruciforme n°2 aimanté suffit pour tout le montage"],
+ notools:["Un cruciforme n°2 aimanté suffit pour presque tout ; pour la petite vis du SSD M.2, un n°1 est plus sûr"],
  mano:["25 pièces, 24 embouts aimantés","Inclut cruciforme, plat et Torx (convient aussi aux petites vis M.2)"],
  noscr:["La TV marche aussi, mais souvent limitée à 60 Hz"],
  aoc24r:["23,8″ IPS, 1920 × 1080","180 Hz, 1 ms, FreeSync / G-Sync compatible","HDMI + DisplayPort","Reconditionné pro avec garantie"],
@@ -883,7 +901,7 @@ CATS.forEach(c=>{
     if(i.where) lines.push(`Où : ${i.where}${i.km?` (≈ ${i.km} km de Vincennes)`:""}`);
     if(i.age) lines.push(i.age==="?"?"Date de mise en ligne non relevée":(/^0\s*j/.test(i.age)?"Mise en ligne le jour du relevé":`Mise en ligne ${i.age} avant le relevé`));
     if(i.seller) lines.push(i.seller==="?"?"Avis du vendeur non relevés : regarde-les sur l'annonce":`Vendeur : ${i.seller}`);
-    if(i.src==="lbc"&&i.idf) lines.push(`En main propre${i.km?` (≈ ${i.km} km de Vincennes)`:""} : ${eur(i.price)} (pas de frais, mais pas de protection : teste la pièce avant de payer)`);
+    if(i.src==="lbc"&&i.idf) lines.push(`En main propre${i.km?` (≈ ${i.km} km de Vincennes)`:""} : ${eur(i.price)} (sans frais si tu paies sur place, mais alors sans protection : teste la pièce avant de payer, ou utilise le paiement sécurisé si le vendeur l'accepte)`);
     if(i.src==="lbc"||i.src==="vinted") lines.push(`La protection acheteur (0,70 € + 5 % du prix) te rembourse si la pièce n'arrive pas ou ne correspond pas à l'annonce. Elle ne marche que si tu paies sur le site.`);
     if(i.cote) lines.push(`Cote occasion : ${i.cote} € (${i.price<i.cote?"−":"+"}${Math.abs(Math.round((1-i.price/i.cote)*100))} %)`);
     if(i.note) lines.push(i.note);
@@ -1098,6 +1116,7 @@ function render(){
   const PS=CATS.map(c=>({c,i:ITEM[sel[c.key]]})).filter(x=>x.i&&x.i.src!=="none").map(x=>({...x,k:costParts(x.i,pk)}));
   const sP=r2(PS.reduce((s,x)=>s+x.k.prix,0)),sG=r2(PS.reduce((s,x)=>s+x.k.prot,0)),sL=r2(PS.reduce((s,x)=>s+x.k.port,0)),nE=PS.filter(x=>x.i.est&&x.k.port>0).length;
   document.getElementById("t-dec").textContent=`Détail : pièces ${eur(sP)} + protection acheteur ${eur(sG)} + livraison ${eur(sL)}${nE?` (dont ${nE} estimée${nE>1?"s":""})`:""} = ${eur(t)}`;
+  budBadge(t);
   document.getElementById("t-costd").innerHTML=`<thead><tr><th>Pièce</th><th class="r">Prix</th><th class="r">Protection</th><th class="r">Livraison</th><th class="r">Total</th><th>Garantie</th></tr></thead><tbody>`+
     PS.map(x=>`<tr><td>${x.c.label}<div class="muted">${x.i.n}</div></td><td class="r num">${eur(x.k.prix)}</td><td class="r num">${x.k.prot?eur(x.k.prot):"–"}</td><td class="r num">${x.k.mp?"main propre":x.k.port?eur(x.k.port)+(x.i.est?"*":""):"incluse"}</td><td class="r num">${eur(cost(x.i,pk))}</td><td>${garTxt(x.i).replace(/^garantie /,"")}</td></tr>`).join("")+
     `</tbody><tfoot><tr><td>Total</td><td class="r num">${eur(sP)}</td><td class="r num">${eur(sG)}</td><td class="r num">${eur(sL)}</td><td class="r num">${eur(t)}</td><td></td></tr></tfoot>`+(nE?`<caption class="small muted" style="caption-side:bottom;text-align:left">* frais de port estimés : vérifie sur le site marchand.</caption>`:"");
@@ -1165,7 +1184,7 @@ function renderTable(){
   const pk=pickupEl.checked;
   const rows=PRESETS.map((p,k)=>{const S=presetSel(p);return {p,k,t:total(S,false),tp:total(S,true),perf:perf(S).avg};}).sort((a,b)=>(a.p.risky.length>0)-(b.p.risky.length>0)||a.t-b.t);
   document.getElementById("ptable").innerHTML=`<thead><tr><th>Config</th><th>Processeur</th><th>Carte graphique</th><th>RAM</th><th>SSD</th><th>Alim.</th><th class="r">Tout livré</th><th class="r">Main propre IDF</th><th class="r">Perf. / PS5</th><th class="r">€ / point</th></tr></thead><tbody>`+
-   rows.map(r=>`<tr class="${r.p.pick?'hl':''}" style="cursor:pointer" data-k="${r.k}" tabindex="0" role="button" aria-label="Charger la config ${r.p.name}"><td><strong>${r.p.name}</strong><div class="small muted">${r.p.tag}</div>${r.p.risky.length?`<div class="small lo">⚠ annonce à vérifier : ${r.p.risky.join(" ; ")}</div>`:""}</td><td>${ITEM[r.p.sel.cpu].n}</td><td>${ITEM[r.p.sel.gpu].n}</td><td>${ITEM[r.p.sel.ram].gb} Go</td><td>${ITEM[r.p.sel.ssd].n.replace(/ \(.*\)/,"")}</td><td>${ITEM[r.p.sel.psu].watt} W</td>
+   rows.map(r=>`<tr class="${r.p.pick?'hl':''}${budOut(pk?r.tp:r.t)?' out':''}" style="cursor:pointer" data-k="${r.k}" tabindex="0" role="button" aria-label="Charger la config ${r.p.name}"><td><strong>${r.p.name}</strong><div class="small muted">${r.p.tag}</div>${r.p.risky.length?`<div class="small lo">⚠ annonce à vérifier : ${r.p.risky.join(" ; ")}</div>`:""}</td><td>${ITEM[r.p.sel.cpu].n}</td><td>${ITEM[r.p.sel.gpu].n}</td><td>${ITEM[r.p.sel.ram].gb} Go</td><td>${ITEM[r.p.sel.ssd].n.replace(/ \(.*\)/,"")}</td><td>${ITEM[r.p.sel.psu].watt} W</td>
    <td class="r num"><strong>${eur0(r.t)}</strong></td><td class="r num">${eur0(r.tp)}</td><td class="r num ${r.perf<85?'lo':r.perf>=100?'hi':''}">${r.perf} %</td><td class="r num">${((pk?r.tp:r.t)/r.perf).toLocaleString("fr-FR",{maximumFractionDigits:2})} €</td></tr>`).join("")+`</tbody>`;
   document.querySelectorAll("#ptable tbody tr").forEach(tr=>{
     tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tr.click();}});
@@ -1315,7 +1334,8 @@ const AI=(()=>{
   const riskyItem=isRisky;
   function complete(cpuId,gpuId,ramId){
     const cpu=ITEM[cpuId],gpu=ITEM[gpuId];
-    const base={...EXTRA,cpu:cpuId,gpu:gpuId,ram:ramId,ssd:"s500n",case:"e302",wifi:"nowifi",
+    const own={}; Object.keys(EXTRA).forEach(k=>{if(k!=="paste"&&sel[k])own[k]=sel[k];});
+    const base={...EXTRA,...own,cpu:cpuId,gpu:gpuId,ram:ramId,ssd:"s500n",case:"e302",wifi:"nowifi",
       cool:cpu.cooler===true?"stock":"ax120",fans:gpu.w>=230?"tlc":"nofan"};
     base.paste=(base.cool==="stock"&&cpu.src!=="new")?"tf7":"inc";
     let best=null;
@@ -1436,6 +1456,10 @@ const AI=(()=>{
       const diff=["cpu","gpu","ram","mb","psu"].filter(k=>x.sel[k]!==base.sel[k]).map(k=>`${ITEM[base.sel[k]].n} → ${ITEM[x.sel[k]].n}`);
       return {text:`Meilleure amélioration pour ${extra} € de plus maximum : ${diff.join(", ")}.\n${p0} % → ${x.perf} % d'une PS5, pour ${eur(x.t-t0)} de plus.\n\n${describe(x,pk)}`,sel:x.sel};
     }
+    // 5 ter. prix de la PS5
+    if(/ps5|playstation/.test(q)&&/combien|prix|cout|coute/.test(q)&&!/config|\bpc\b|ordi|moins ch|depass|atteint|bat/.test(q)){
+      return {text:"PS5 (prix Sony officiels de novembre 2026) : 649,99 € avec lecteur, 599,99 € en version Digital.\nPS Plus (pour jouer en ligne aux jeux payants) : Essential 71,99 €/an, Extra 125,99 €/an, Premium 151,99 €/an.\nLe calculateur du panneau de droite compare ces coûts à ton PC sur 3 ans (achat + électricité)."};
+    }
     // 6. moins chère qui égale / dépasse la PS5
     if(/ps5|playstation|console/.test(q)){
       const target=(q.match(/(\d{2,3})\s*%/)||[])[1]?+q.match(/(\d{2,3})\s*%/)[1]:100;
@@ -1455,7 +1479,7 @@ const AI=(()=>{
     if(budget>=300&&!gpuQ){
       const opts=candidates({pk,safe,gb:/32 ?go/.test(q)?32:0}).filter(x=>x.t<=budget).sort((a,b)=>b.perf-a.perf||a.t-b.t);
       const risky=safe?candidates({pk,safe:false,gb:/32 ?go/.test(q)?32:0}).filter(x=>x.t<=budget).sort((a,b)=>b.perf-a.perf||a.t-b.t)[0]:null;
-      const alt=risky&&(!opts.length||risky.perf>=opts[0].perf+8)?`\n\nEn acceptant les annonces à risque (paiement sécurisé du site, ou main propre avec test si le vendeur est en Île-de-France) : ${risky.perf} % d'une PS5 pour ${eur(risky.t)} (${ITEM[risky.sel.cpu].n} + ${ITEM[risky.sel.gpu].n}). Ajoute « avec risque » à ta question pour la voir en détail.`:"";
+      const alt=risky&&(!opts.length||risky.perf>=opts[0].perf+8)?`\n\nEn acceptant les annonces à risque (paiement sécurisé du site, ou main propre avec test, avec un adulte, si le vendeur est en Île-de-France) : ${risky.perf} % d'une PS5 pour ${eur(risky.t)} (${ITEM[risky.sel.cpu].n} + ${ITEM[risky.sel.gpu].n}). Ajoute « avec risque » à ta question pour la voir en détail.`:"";
       if(!opts.length) return {text:`Aucune config complète et compatible sous ${budget} €${safe?" sans annonce à risque":""}. La moins chère${/32 ?go/.test(q)?" en 32 Go":""} coûte ${eur(Math.min(...candidates({pk,safe,gb:/32 ?go/.test(q)?32:0}).map(x=>x.t)))}.`+alt};
       return {text:`Meilleure config sous ${budget} € ${pk?"(main propre quand possible)":"tout livré"}${safe?", sans annonce à risque":""} :\n\n${describe(opts[0],pk)}`+alt,sel:opts[0].sel};
     }
@@ -1479,7 +1503,7 @@ const AI=(()=>{
         "\nEn jeu, c'est la carte graphique qui compte le plus : un processeur plus cher ne sert que si le tien la freine."};
     }
     // 8 quater. mémoire vidéo
-    if(/memoire video|vram/.test(q)){
+    if(/memoire video|\bvram\b/.test(q)){
       const g=ITEM[sel.gpu], v=perf(sel).games.filter(x=>x.vramHit);
       return {text:`Ta carte (${g.n}) a ${g.vram} Go de mémoire vidéo. En ${RESN[VIEW.res]} (${settingsLabel()}), elle ${v.length?`est saturée dans ${v.length} jeu(x) sur ${GAMES.length} : il faudra baisser la qualité des textures dans ces jeux`:"suffit dans les jeux calculés"}.
 8 Go suffisent en 1080p et souvent en 1440p ; 12 Go ou plus sont plus tranquilles pour les gros jeux récents et la 4K.`};
@@ -1494,6 +1518,12 @@ const AI=(()=>{
     if(/alim|watt|\bw\b|psu/.test(q)){
       const C=compat(sel).filter(x=>/alimentation|Câbles/.test(x[1]));
       return {text:C.map(x=>`${ICO[x[0]]} ${x[1]} : ${x[2]}`).join("\n")+"\n\nRègle : (W carte graphique + W processeur + 75) × 1,5, et jamais moins que ce que conseille le fabricant de la carte."};
+    }
+    // 10 bis. consommation électrique
+    if(/consomm|electricit/.test(q)){
+      const cpu=ITEM[sel.cpu],gpu=ITEM[sel.gpu], h=+document.getElementById("c-h").value||2, k=Math.min(1,Math.max(0.05,+document.getElementById("c-kwh").value||0.20));
+      const w=Math.round(gpu.w*0.92+cpu.watt*0.7+55), yr=w*h*365/1000*k, ps=200*h*365/1000*k;
+      return {text:`Ta config consomme environ ${w} W en jeu (PS5 : ≈ 200 W).\nÀ ${h} h de jeu par jour et ${k.toLocaleString("fr-FR")} €/kWh : ≈ ${eur0(yr)} d'électricité par an (PS5 : ≈ ${eur0(ps)}).\nTu peux changer les heures et le prix du kWh dans le calculateur.`};
     }
     // 11. prix de la config
     if(/prix|combien|total|cout|cher/.test(q)){
@@ -1511,7 +1541,7 @@ const AI=(()=>{
       "\n\n3. TA CONFIG\n"+(C.length?C.map(x=>`${ICO[x[0]]} ${x[1]} : ${x[2]}`).join("\n"):"✔ Aucun problème de compatibilité.")+
       "\n\n4. MEILLEURE CONFIG SOUS 650 € LIVRÉE (sans annonce à risque)\n"+(best?describe(best,false):"aucune");
   }
-  return {answer,analyse};
+  return {answer,analyse,candidates};
 })();
 
 /* Analyse */
@@ -1618,5 +1648,52 @@ document.getElementById("chat-form").addEventListener("submit",e=>{e.preventDefa
 cq.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(cq.value);}});
 document.querySelectorAll("[data-cq]").forEach(b=>b.addEventListener("click",()=>ask(b.dataset.cq)));
 getRemote().then(b=>{ if(b!==null){ document.getElementById("chat-mode").textContent="Claude en ligne · questions sur le PC uniquement"; bubble("a","Claude est connecté : pose ta question en langage naturel (uniquement sur le PC, les pièces et les annonces). Il lit la page (config, équilibre, FPS, coûts) et peut la modifier de lui-même quand c'est utile, après avoir vérifié le résultat avec le site. Il peut aussi agir à ta demande : « mets-moi la RTX 3070 », « charge la config Recommandé », « montre seulement les offres près de Vincennes », « emmène-moi au vérificateur »… Chaque changement peut être annulé."); } });
+
+/* ===== Budget : « de combien à combien » ===== */
+function budRange(){const a=+document.getElementById("b-min").value||0,b=+document.getElementById("b-max").value||0;const mx=b>0?b:Infinity;return {min:Math.max(0,a),max:mx,set:(a>0||b>0)&&mx>=a,bad:mx<a};}
+function budOut(t){const B=budRange();return B.set&&(t<B.min-0.5||t>B.max+0.5);}
+function budBadge(t){
+  const B=budRange(), el=document.getElementById("t-bud"), pk=pickupEl.checked;
+  presetsEl.querySelectorAll("button").forEach(b=>b.classList.toggle("out",budOut(total(presetSel(PRESETS[b.dataset.k]),pk))));
+  if(!B.set){el.textContent="";return;}
+  if(t>B.max+0.5){el.textContent=`⚠ ${eur0(t-B.max)} au-dessus de ton budget (${eur0(B.max)} maximum)`;el.className="small lo";}
+  else if(t<B.min-0.5){el.textContent=`Sous ton minimum de ${eur0(B.min-t)} : tu peux viser une pièce plus puissante`;el.className="small";}
+  else{el.textContent=`✔ Dans ton budget${B.max<Infinity?` (il reste ${eur0(B.max-t)})`:""}`;el.className="small hi";}
+}
+let budList=[];
+function budLabel(B){return B.min&&B.max<Infinity?`entre ${eur0(B.min)} et ${eur0(B.max)}`:B.min?`à partir de ${eur0(B.min)}`:`jusqu'à ${eur0(B.max)}`;}
+function budLine(lbl,x,k){const S=x.sel;return `<div class="bopt"><span class="bl">${lbl}</span><span>${ITEM[S.cpu].n.replace(/ \(.*\)/,"")} + ${ITEM[S.gpu].n} + ${ITEM[S.ram].gb} Go — <strong class="num">${eur0(x.t)}</strong> · ${x.perf} % d'une PS5 · ${eur(x.t/x.perf)} par point${CORE.some(c=>isRisky(ITEM[S[c]]||{}))?' · <span class="lo">⚠ annonce à vérifier</span>':""}</span><button type="button" data-bud="${k}">Charger</button></div>`;}
+function renderBudget(){
+  const B=budRange(), out=document.getElementById("b-out"), pk=pickupEl.checked, risk=document.getElementById("b-risk").checked;
+  try{localStorage.setItem("pcge-budget",JSON.stringify({a:document.getElementById("b-min").value,b:document.getElementById("b-max").value,r:risk}));}catch(e){}
+  budList=[];
+  if(B.bad) out.textContent="Le maximum doit être plus grand que le minimum.";
+  else if(!B.set) out.textContent="Écris ce que tu es prêt à dépenser (de … à …) : le site cherche les meilleures configs dans cette fourchette et grise les configs prêtes qui en sortent.";
+  
+  else{
+    const all=AI.candidates({pk,safe:!risk}), inb=all.filter(x=>x.t>=B.min-0.5&&x.t<=B.max+0.5), sr=risk?"":" sans annonce à risque", note=`<div class="muted">Prix ${pk?"avec la main propre quand c'est possible":"tout livré"}, avec ton SSD 500 Go, le boîtier Elite 302 et tes autres choix (écran, Windows…).</div>`;
+    if(!inb.length){
+      const cheap=all.slice().sort((a,b)=>a.t-b.t)[0], top=all.slice().sort((a,b)=>b.perf-a.perf||a.t-b.t)[0];
+      if(!cheap){out.textContent="Aucune config complète possible avec les annonces actuelles.";}
+      else if(B.max<cheap.t){budList=[cheap];out.innerHTML=`Aucune config complète ${budLabel(B)}${sr}.`+budLine("La moins chère possible",cheap,0)+note;}
+      else{budList=[top];out.innerHTML=`Rien ${budLabel(B)}${sr} : la config la plus puissante possible coûte déjà moins.`+budLine("La plus puissante possible",top,0)+note;}
+    } else {
+      const best=inb.slice().sort((a,b)=>b.perf-a.perf||a.t-b.t)[0], val=inb.slice().sort((a,b)=>a.t/a.perf-b.t/b.perf)[0], low=inb.slice().sort((a,b)=>a.t-b.t)[0];
+      const same=(x,y)=>CORE.every(c=>x.sel[c]===y.sel[c]);
+      const rows=[["La plus puissante",best]]; if(!same(val,best)) rows.push(["Le meilleur prix par point",val]); if(!same(low,best)&&!same(low,val)) rows.push(["La moins chère",low]);
+      budList=rows.map(r=>r[1]);
+      out.innerHTML=`<div>${inb.length} config${inb.length>1?"s":""} possible${inb.length>1?"s":""} ${budLabel(B)}${sr} :</div>`+rows.map((r,k)=>budLine(r[0],r[1],k)).join("")+note;
+    }
+  }
+  render(); renderTable();
+}
+document.getElementById("b-out").addEventListener("click",e=>{const b=e.target.closest("[data-bud]"); if(!b) return; const x=budList[+b.dataset.bud]; if(!x) return;
+  sel=presetSel({sel:x.sel}); markPreset(); render(); renderTable(); renderRank(); b.textContent="Chargée ✔";});
+let budT=null; const budLater=()=>{clearTimeout(budT);budT=setTimeout(renderBudget,350);};
+["b-min","b-max"].forEach(id=>document.getElementById(id).addEventListener("input",budLater));
+document.getElementById("b-risk").addEventListener("change",renderBudget);
+pickupEl.addEventListener("change",()=>{if(budRange().set) budLater();});
+try{const v=JSON.parse(localStorage.getItem("pcge-budget")||"null"); if(v){document.getElementById("b-min").value=v.a||"";document.getElementById("b-max").value=v.b||"";document.getElementById("b-risk").checked=!!v.r;}}catch(e){}
+renderBudget();
 })();
 </script>
