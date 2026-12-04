@@ -590,11 +590,11 @@ const settingsLabel=()=>(VIEW.up?`upscaling ${UPN[VIEW.up]}`:"sans upscaling")+(
 /* Gain de l'upscaling quand la carte graphique limite (rendu interne 67 / 58 / 50 %), plus fort en haute résolution */
 const UPF=[[1,1.30,1.45,1.60],[1,1.40,1.58,1.78],[1,1.50,1.72,1.95]];
 /* Ray tracing : part des images/s gardée, par génération de carte (Ampere = 1). Les Radeon RX 6000 perdent beaucoup plus. */
-const ARCH={turing:{n:"RTX 20",rt:0.92,dlss:1},ampere:{n:"RTX 30",rt:1,dlss:1},ada:{n:"RTX 40",rt:1.05,dlss:1},rdna2:{n:"Radeon RX 6000",rt:0.70,dlss:0},rdna3:{n:"Radeon RX 7000",rt:0.85,dlss:0},rdna1:{n:"Radeon RX 5000",rt:0,dlss:0},pascal:{n:"GTX",rt:0,dlss:0}};
+const ARCH={turing:{n:"RTX 20",rt:0.92,dlss:1},ampere:{n:"RTX 30",rt:1,dlss:1},ada:{n:"RTX 40",rt:1.05,dlss:1},rdna2:{n:"Radeon RX 6000",rt:0.70,dlss:0},rdna3:{n:"Radeon RX 7000",rt:0.85,dlss:0},rdna1:{n:"Radeon RX 5000",rt:0,dlss:0},pascal:{n:"GTX",rt:0,dlss:0},rdna4:{n:"Radeon RX 9000",rt:0.95,dlss:0},blackwell:{n:"RTX 50",rt:1.08,dlss:1}};
 function archOf(i){
   if(i.arch&&ARCH[i.arch]) return i.arch; const n=i.n||"";
-  if(/RTX\s?40/i.test(n)) return "ada"; if(/RTX\s?30/i.test(n)) return "ampere"; if(/RTX\s?20/i.test(n)) return "turing"; if(/GTX/i.test(n)) return "pascal";
-  if(/RX\s?7\d{3}/i.test(n)) return "rdna3"; if(/RX\s?5\d{3}/i.test(n)) return "rdna1"; return i.nv?"ampere":"rdna2";
+  if(/RTX\s?50/i.test(n)) return "blackwell"; if(/RTX\s?40/i.test(n)) return "ada"; if(/RTX\s?30/i.test(n)) return "ampere"; if(/RTX\s?20/i.test(n)) return "turing"; if(/GTX/i.test(n)) return "pascal";
+  if(/RX\s?9\d{3}/i.test(n)) return "rdna4"; if(/RX\s?7\d{3}/i.test(n)) return "rdna3"; if(/RX\s?5\d{3}/i.test(n)) return "rdna1"; return i.nv?"ampere":"rdna2";
 }
 const refAt=(g,r)=>r<2?g.ref[r]:g.ref[1]*0.53, vrAt=(g,r)=>r<2?g.vr[r]:g.vr[1]*1.25;
 function gameFps(g,o){
@@ -648,7 +648,7 @@ function balance(S,p){
   else if(VIEW.rt&&A.rt<0.8) L.push(["warn",`Ray tracing sur ${A.n} : forte perte (environ ${Math.round((1-0.57*A.rt)*100)} % d'images/s en moins dans Cyberpunk). Les RTX s'en sortent mieux.`]);
   if(ram.gb<32&&p.games.some((x,k)=>GAMES[k].ram32)) L.push(["", `16 Go de RAM suffisent ; 32 Go feraient gagner ≈ 4-5 % dans Warzone et Spider-Man 2.`]);
   if(ram.mhz<=2666) L.push(["",`RAM à ${ram.mhz} MHz : ≈ ${ram.mhz<=2400?4:3} % de moins côté processeur qu'en 3200 MHz.`]);
-  if(scr&&scr.src!=="none"){ const hz=+((scr.n.match(/(\d{2,3})\s?Hz/)||[])[1]||0), sr=/1440p/.test(scr.n)?1:/4K|2160p/.test(scr.n)?2:0;
+  if(scr&&scr.src!=="none"){ const hz=+((scr.n.match(/(\d{2,3})\s?Hz/)||[])[1]||0), sr=/1440p|QHD/.test(scr.n)?1:/4K|2160p|UHD/.test(scr.n)?2:0;
     if(sr!==VIEW.res) L.push(["warn",`Ton écran est en ${RESN[sr]} : regarde les FPS en ${RESN[sr]} (bouton en haut).`]);
     const avg=Math.round(p.games.reduce((a,x)=>a+x.shown,0)/p.games.length);
     if(hz&&avg>hz*1.15) L.push(["",`≈ ${avg} images/s en moyenne pour un écran ${hz} Hz : l'écran n'en affiche que ${hz}. Tu peux monter les réglages.`]); }
@@ -698,7 +698,8 @@ function notes(sel){
   if(sel.cool==="stock"&&cpu.cooler===false) out.push(["bad","Ce processeur est vendu sans ventirad : choisis le Thermalright."]);
   if(sel.cool==="stock"&&cpu.cooler==="?") out.push(["warn",`Demande au vendeur si le processeur est livré avec son ventirad. Sinon, ajoute le Thermalright (${eur0(cost(ITEM.ax120,false))}).`]);
   if(sel.cool==="ax120"&&cpu.cooler===true) out.push(["good",`${cpu.n} est vendu avec un ventirad : tu peux retirer le Thermalright et économiser ${eur0(cost(ITEM.ax120,false))} (garde-le si tu veux un PC plus silencieux).`]);
-  if(/X3D/i.test(cpu.n)) out.push(["warn","5800X3D : jusqu'à 105 W en charge. Le Thermalright suffit tout juste, un ventirad double tour (~45 €) serait mieux. Vérifie que le BIOS de la carte mère est à jour."]);
+  if(/X3D/i.test(cpu.n)){ const ct=ITEM[sel.cool]; if(ct&&ct.height>=150) out.push(["good",`${cpu.n.replace(/ \(.*\)/,"")} : le ${ct.n.replace(/ \(.*\)/,"")} le refroidit bien. Vérifie que le BIOS de la carte mère est à jour.`]);
+    else out.push(["warn",`${cpu.n.replace(/ \(.*\)/,"")} : jusqu'à 105 W en charge. Un ventirad double tour (Thermalright Peerless Assassin, ${eur0(cost(ITEM.pa120se||ITEM.ax120,false))}) serait mieux. Vérifie que le BIOS de la carte mère est à jour.`]); }
   if((mb.pcie3||cpu.pcie3)&&gpu.x8) out.push(["warn",`${gpu.n} en PCIe 3.0 (${cpu.pcie3?"Ryzen 5 5500":"carte mère A520"}) : environ 4 % de perf en moins.`]);
   if(sel.cool==="stock"&&cpu.src!=="new"&&sel.paste==="inc") out.push(["warn",`Ventirad d'occasion réutilisé : ajoute de la pâte thermique neuve (TF7, ${eur0(cost(ITEM.tf7,false))} livrée), l'ancienne est sèche.`]);
   if(sel.win==="wingrey") out.push(["warn","Clé Windows à bas prix : zone grise, elle peut être révoquée. Windows non activé fonctionne aussi pour jouer."]);
@@ -725,17 +726,16 @@ function notes(sel){
 
 /* Presets */
 const PRESETS=[
- {name:"Éco Vincennes",tag:"Petit budget sans risque : RTX 2060 Super à 9 km, processeur neuf",sel:{cpu:"r5500n",ram:"r16v",gpu:"g2060s",psu:"cx550",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"Égal PS5",tag:"RTX 3060 Ti (Vinted, paiement protégé) + Ryzen 5 5500 neuf",sel:{cpu:"r5500n",ram:"r16v",gpu:"g3060tiv",psu:"a650",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"Recommandé",tag:"Le meilleur prix par point avec une vraie marge sur la PS5, sans annonce risquée : RTX 3070 Vinted, Ryzen 5 5600 neuf",pick:1,sel:{cpu:"r5600n",ram:"r16v",gpu:"g3070z",psu:"a650",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"Recommandé 32 Go",tag:"Le même avec 32 Go (près de Vincennes) et 1 To",sel:{cpu:"r5600n",ram:"r32rgb",gpu:"g3070z",psu:"a650",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
- {name:"Neuf au maximum",tag:"Processeur, carte graphique, SSD et alimentation neufs et garantis (attention : le marchand affichait 532 € pour la RX 7600 le 21/11, total probablement sous-estimé)",sel:{cpu:"r5500n",ram:"r16lpxw",gpu:"g7600n",psu:"cx550",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"RX 6700 XT Issy",tag:"12 Go de mémoire vidéo, main propre à 13 km de Vincennes",sel:{cpu:"r5600n",ram:"r16v",gpu:"g6700xti",psu:"a650",cool:"stock",fans:"tlc",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"RX 6750 XT 12 Go",tag:"Plus de mémoire vidéo (12 Go) pour les jeux récents, avec Ryzen 7 5700X, 32 Go et 1 To",sel:{cpu:"r5700xv",ram:"r32rgb",gpu:"g6750xt",psu:"a650",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
- {name:"RX 6800 XT",tag:"1440p ultra, mais la carte est à Vichy : demande l'envoi au vendeur",sel:{cpu:"r5600xv",ram:"r32rgb",gpu:"g6800xt",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
- {name:"Maximum AM4",tag:"5800X3D + RX 6800 XT, vendeurs loin de Vincennes : livraison à confirmer",sel:{cpu:"r5800",ram:"r32rgb",gpu:"g6800xt",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s1tn",case:"e302",wifi:"nowifi"}},
- {name:"RX 6800 à 230 €",tag:"La meilleure perf par euro, mais annonce à vérifier : main propre avec test, accompagné d'un adulte",sel:{cpu:"r5600xv",ram:"r16lpxw",gpu:"g6800",psu:"cx750",cool:"ax120",fans:"tlc",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}},
- {name:"Ultra-éco",tag:"Le plus petit budget, mais annonces à vérifier",sel:{cpu:"r3600e",ram:"r16lpx24",gpu:"g2060",psu:"cx550",cool:"stock",fans:"nofan",mb:"b550mk",ssd:"s500n",case:"e302",wifi:"nowifi"}}
+ {name:"Petit budget",tag:"Le moins cher qui fait tourner les jeux récents en 1080p : Ryzen 5 3600 + RX 6600 d'occasion",sel:{ssd:"s500n",wifi:"nowifi",fans:"nofan",cpu:"c3600v",mb:"a520ds3h",ram:"m16rj4",gpu:"g6600a",psu:"cx550",case:"forge",cool:"stock"}},
+ {name:"Égal PS5",tag:"Un peu plus puissant qu'une PS5 au meilleur prix : RTX 3060 Ti d'occasion",sel:{ssd:"s500n",wifi:"nowifi",fans:"nofan",cpu:"c3600v",mb:"b550mk",ram:"m16rj4",gpu:"g3060tiz",psu:"a650",case:"forge",cool:"stock"}},
+ {name:"Recommandé",tag:"Le meilleur équilibre : environ 28 % de plus qu'une PS5 avec une RTX 3070 d'occasion (vendeur 5/5) et un Ryzen 5 5600X neuf",pick:1,sel:{ssd:"s500n",wifi:"nowifi",fans:"nofan",cpu:"r5600xn",mb:"b550mk",ram:"m16rj4",gpu:"g3070k",psu:"a650",case:"forge",cool:"stock"}},
+ {name:"Recommandé 32 Go",tag:"Le même avec 32 Go (vendeur pro, testées) et 1 To",sel:{ssd:"s1tn",wifi:"nowifi",fans:"nofan",cpu:"r5600xn",mb:"b550mk",ram:"m32lpx4",gpu:"g3070k",psu:"a650",case:"forge",cool:"stock"}},
+ {name:"Neuf au maximum",tag:"Tout neuf et garanti : Ryzen 5 5600X + RX 9060 XT",sel:{ssd:"s500n",wifi:"nowifi",fans:"nofan",cpu:"r5600xn",mb:"b550mk",ram:"r16tx",gpu:"g9060xt8n",psu:"a650",case:"forge",cool:"stock"}},
+ {name:"RTX 3080",tag:"1440p très fluide : RTX 3080 EVGA d'occasion (vendeur 4,8/5, 132 avis)",sel:{ssd:"s500n",wifi:"nowifi",fans:"nofan",cpu:"r5600xn",mb:"b550mk",ram:"m16rj4",gpu:"g3080e",psu:"cx750",case:"forge",cool:"stock"}},
+ {name:"RX 7800 XT 16 Go",tag:"16 Go de mémoire vidéo pour durer : RX 7800 XT achetée en 2026 (vendeur 4,9/5), Ryzen 7 5700X neuf, 32 Go, 1 To",sel:{ssd:"s1tn",wifi:"nowifi",fans:"nofan",cpu:"r5700xn",mb:"b550mk",ram:"m32lpx4",gpu:"g7800g",psu:"cx750",case:"lancool216",cool:"ax120"}},
+ {name:"Très haut de gamme",tag:"Ryzen 7 5800X3D neuf (le meilleur processeur AM4 en jeu) + RTX 4070 Super, 32 Go, 2 To",sel:{ssd:"s2tnv3",wifi:"nowifi",fans:"nofan",cpu:"r5800x3dn",mb:"b550aorus",ram:"r32lpxn",gpu:"g4070se",psu:"a850gl",case:"lancool216",cool:"pa120se"}},
+ {name:"Tout neuf haut de gamme",tag:"Tout neuf et garanti : 5800X3D + RX 9070 XT 16 Go",sel:{ssd:"s2tnv3",wifi:"nowifi",fans:"nofan",cpu:"r5800x3dn",mb:"b550aorus",ram:"r32lpxn",gpu:"g9070xtn",psu:"a850gl",case:"lancool216",cool:"pa120se"}},
+ {name:"Maximum (4K)",tag:"Le plus puissant possible en AM4 : 5800X3D + RTX 4080, 32 Go 3600, 2 To rapide",sel:{ssd:"s2t990p",wifi:"nowifi",fans:"nofan",cpu:"r5800x3dn",mb:"tufb550m",ram:"r32rv36",gpu:"g4080r",psu:"a850gl",case:"northmesh",cool:"nhd15"}}
 ];
 
 
@@ -823,7 +823,7 @@ const SPECS=Object.assign(SPECS_X,{
  mars:["Clavier membrane AZERTY rétroéclairé","Souris filaire RGB à DPI réglable","Tapis de souris inclus"]
 });
 /* Pièces du montage par défaut, ajoutées à chaque config */
-/* pièces citées dans les conseils (protégées par construire.py) : cool:"ax120" paste:"tf7" fans:"tlc" mb:"b550mk" */
+/* pièces citées dans les conseils (protégées par construire.py) : cool:"ax120" cool:"pa120se" paste:"tf7" fans:"tlc" mb:"b550mk" case:"forge" */
 const CORE=["cpu","mb","ram","gpu","ssd","psu","case","cool","fans","wifi"];
 const EXTRA={paste:"inc",usb:"usbk",win:"nowin",strip:"nostrip",tools:"notools",screen:"noscr",dp:"nodp",kb:"nokb"};
 PRESETS.forEach(p=>{
@@ -1024,13 +1024,16 @@ function compat(sel){
   if(psu.watt<need) L.push(["bad","Puissance alimentation",`${psu.watt} W pour environ ${Math.round(gpu.w+cpu.watt+75)} W au maximum : il faut au moins ${Math.ceil(need/50)*50} W.`]);
   else if(psu.watt<rec) L.push(["warn","Puissance alimentation",`${psu.watt} W : suffisant pour ≈ ${Math.round(gpu.w+cpu.watt+75)} W au maximum, mais le fabricant de la carte conseille ${rec} W (pics de consommation).${psu.id!=="cx750"&&rec<=750?" Prends la CX750.":rec>750?" Aucune alimentation de la liste n'atteint ce conseil : la CX750 fonctionne, mais une 850 W serait plus sereine.":""}`]);
   else L.push(["ok","Puissance alimentation",`${psu.watt} W pour environ ${Math.round(gpu.w+cpu.watt+75)} W au maximum${rec?` (fabricant de la carte : ${rec} W conseillés)`:""}.`]);
-  const cmax=(CASEX[cs.id]||{gpu:330}).gpu, cmn=cs.n.replace(/ \(.*\)/,"");
+  const cmax=(CASEX[cs.id]||{gpu:cs.gpuMax||330}).gpu, cmn=cs.n.replace(/ \(.*\)/,"");
   if(gx[0]>cmax) L.push(["bad","Longueur carte graphique",`≈ ${gx[0]} mm alors que le ${cmn} accepte ${cmax} mm maximum : la carte risque de ne pas rentrer (la longueur exacte dépend du modèle, à vérifier).${cs.id==="forge"?" L'Elite 302 accepte 340 mm avec ses ventilateurs avant.":""}`]);
   else if(gx[0]>cmax-15) L.push(["warn","Longueur carte graphique",`≈ ${gx[0]} mm pour ${cmax} mm maximum dans le ${cmn} : ça passe de justesse, vérifie la longueur du modèle exact.`]);
   else L.push(["ok","Longueur carte graphique",`≈ ${gx[0]} mm, le ${cmn} accepte jusqu'à ${cmax} mm${cs.id==="e302"?" avec ses ventilateurs avant":""}.`]);
-  const cx=CASEX[cs.id]||{cool:160,psu:160};
+  const cx=CASEX[cs.id]||{cool:cs.coolMax||160,psu:cs.psuMax||160};
+  const cl=ITEM[sel.cool];
   if(sel.cool==="ax120") L.push([148<=cx.cool?"ok":"bad","Hauteur du ventirad",`Thermalright AX120 SE : 148 mm, le ${cmn} accepte ${cx.cool} mm.`]);
-  L.push([(PSULEN[psu.id]||140)<=cx.psu?"ok":"bad","Longueur alimentation",`${PSULEN[psu.id]||140} mm, le ${cmn} accepte ${cx.psu} mm.`]);
+  else if(cl&&cl.height) L.push([cl.height<=cx.cool?"ok":"bad","Hauteur du ventirad",`${cl.n.replace(/ \(.*\)/,"")} : ${cl.height} mm, le ${cmn} accepte ${cx.cool} mm.`]);
+  const pl=PSULEN[psu.id]||psu.len||140;
+  L.push([pl<=cx.psu?"ok":"bad","Longueur alimentation",`${pl} mm, le ${cmn} accepte ${cx.psu} mm.`]);
   L.push(["ok","Format","Carte mère micro-ATX dans un boîtier "+(cs.id==="forge"?"ATX (accepte le micro-ATX).":"micro-ATX.")]);
   if(sel.cool==="stock"&&cpu.cooler===false) L.push(["bad","Refroidissement","Le processeur est vendu sans ventirad : ajoute le Thermalright."]);
   else if(sel.cool==="stock"&&cpu.cooler==="?") L.push(["warn","Refroidissement","Ventirad fourni avec le processeur ? À demander au vendeur."]);
@@ -1332,19 +1335,24 @@ function applyActions(acts,dry){
 const AI=(()=>{
   const items=k=>CATS.find(c=>c.key===k).items;
   const riskyItem=isRisky;
+  let PAIRS=null;
   function complete(cpuId,gpuId,ramId){
     const cpu=ITEM[cpuId],gpu=ITEM[gpuId];
     const own={}; Object.keys(EXTRA).forEach(k=>{if(k!=="paste"&&sel[k])own[k]=sel[k];});
-    const base={...EXTRA,...own,cpu:cpuId,gpu:gpuId,ram:ramId,ssd:"s500n",case:"e302",wifi:"nowifi",
-      cool:cpu.cooler===true?"stock":"ax120",fans:gpu.w>=230?"tlc":"nofan"};
+    const glen=(GPUX[gpu.id]||[gpu.len||300])[0], cs=items("case").filter(c=>(CASEX[c.id]||{gpu:c.gpuMax||330}).gpu>=glen+15).sort((x,y)=>cost(x,false)-cost(y,false))[0]||ITEM.forge;
+    const base={...EXTRA,...own,cpu:cpuId,gpu:gpuId,ram:ramId,ssd:"s500n",case:cs.id,wifi:"nowifi",
+      cool:cpu.cooler===true?"stock":cpu.watt>=105&&ITEM.pa120se?"pa120se":"ax120",fans:gpu.w>=230&&cs.id==="e302"?"tlc":"nofan"};
     base.paste=(base.cool==="stock"&&cpu.src!=="new")?"tf7":"inc";
-    let best=null;
-    items("mb").forEach(m=>items("psu").forEach(ps=>{
-      const s2={...base,mb:m.id,psu:ps.id}, C=compat(s2);
-      if(C.some(x=>x[0]==="bad")) return;
-      const warn=C.filter(x=>x[0]==="warn").length, t=total(s2,false)+warn*15;
+    let best=null; const rest=total({...base,mb:"",psu:""},false);
+    /* paires carte mère + alimentation de la moins chère à la plus chère : on s'arrête dès qu'aucune ne peut plus battre la meilleure */
+    if(!PAIRS) PAIRS=items("mb").flatMap(m=>items("psu").map(ps=>({m:m.id,p:ps.id,c:cost(m,false)+cost(ps,false)}))).sort((x,y)=>x.c-y.c);
+    for(const q of PAIRS){
+      if(best&&rest+q.c>=best.score) break;
+      const s2={...base,mb:q.m,psu:q.p}, C=compat(s2);
+      if(C.some(x=>x[0]==="bad")) continue;
+      const warn=C.filter(x=>x[0]==="warn").length, t=rest+q.c+warn*15;
       if(!best||t<best.score) best={sel:s2,score:t,warn};
-    }));
+    }
     return best;
   }
   function candidates(o){

@@ -38,7 +38,11 @@ Par catégorie :
 - `gpu` : `idx` (≈ performance relative en 1440p, RX 6700 XT ≈ 104), `vram` (Go), `w` (consommation W), `nv: 1` si NVIDIA, `x8: 1` si PCIe x8. Pour un nouveau modèle, ajoute aussi `len` (longueur mm), `pins8` (nombre de connecteurs 8 broches), `psurec` (alimentation conseillée par le fabricant, W), et si possible `rel: [1080p, 1440p]` (RX 6700 XT = 100).
 - `ram` : `gb`, `sticks` (2, 4 ou "?"), `mhz`, `dimm`, `why`.
 - `mb` : `slots` (2, 4 ou "?"), `pcie3: 1` pour les A520.
-- `psu` : `watt`.
+- `psu` : `watt`, `pins` (nombre de câbles PCIe 6+2).
+- `case` : `gpuMax`, `coolMax`, `psuMax` (longueurs maximales en mm), `fans`.
+- `cool` : `height` (mm).
+- `screen` : mets la définition dans le nom (« Full HD », « QHD » ou « 4K ») et la fréquence (« 180 Hz »).
+- Cartes graphiques à prise 12V-2x6 : mets dans `pins8` le nombre de prises 8 broches de l'adaptateur fourni (2 ou 3) et explique-le dans `note`.
 - Facultatif pour toutes : `specs` (liste de caractéristiques), `pw` (note de puissance /10 hors cpu/gpu).
 
 Aucun texte ne doit contenir `<`, `>`, `` ` ``, `${`, `javascript:` (le script de construction refuse).
