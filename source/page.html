@@ -182,6 +182,10 @@ footer{font-size:.8rem;color:var(--muted);display:grid;gap:8px}
 html,body{overflow-x:clip}
 .eyebrow{overflow-wrap:anywhere}
 .opt.hide{display:none}
+.unfold,.tabs .ts{display:none}
+.chat-fab{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chat-fab .fi{flex:0 0 auto}
+.unfold{font:inherit;font-size:.84rem;font-weight:600;padding:9px 12px;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
 /* Verification */
 .verdict{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:600;font-size:.9rem}
 .verdict.ok{background:var(--good-soft);color:var(--good)} .verdict.warn{background:var(--warn-soft);color:var(--warn)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
@@ -219,7 +223,7 @@ details.why p{margin-top:8px}
 .chat-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .chat-form textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 @media (max-width:980px){.chat-fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.chat{bottom:calc(138px + env(safe-area-inset-bottom,0px));height:min(560px,calc(100vh - 180px))}}
-@media (max-width:600px){.chat{left:8px;right:8px;width:auto;top:8px;bottom:calc(104px + env(safe-area-inset-bottom,0px));height:auto}.chat-fab{padding:10px 14px}}
+@media (max-width:600px){.chat{left:8px;right:8px;width:auto;top:8px;bottom:calc(104px + env(safe-area-inset-bottom,0px));height:auto}}
 @media print{.chat,.chat-fab,.mbar,.filters,#ai-sec{display:none!important}}
 .bin.empty .opts::after{content:"Aucune offre ne correspond aux filtres.";font-size:.82rem;color:var(--muted)}
 /* Barre du total sur mobile */
@@ -252,8 +256,23 @@ details.why p{margin-top:8px}
   .total strong{font-size:1.8rem}
   .presets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .presets button{flex:0 0 auto;padding:8px 12px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
-  .tabs button{padding:8px 10px;font-size:.84rem;white-space:normal;line-height:1.2}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible;padding:6px 0}
+  .tabs button{display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:10px;font-size:.74rem;line-height:1.15;white-space:nowrap;min-height:44px}
+  .tabs .ti{font-size:1.05rem}
+  .tabs .tl{display:none}
+  .tabs .ts{display:inline}
+  .chat-fab{width:52px;height:52px;padding:0;font-size:1.35rem;line-height:1}
+  .chat-fab.open{display:none}
+  .chat-fab .ft{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bin-head{align-items:center}
+  .unfold{display:inline-block}
+  .unfold[hidden]{display:none}
+  .bin.fold .opt:not(.on){display:none}
+  #bins.q .bin.fold .opt:not(.hide){display:grid}
+  #bins.q .unfold{display:none}
+  .bin.fold.empty .opts::after{content:none}
+  label.toggle{min-height:40px;align-items:center}
+  label.toggle input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;margin:0}
   th,td{padding:7px 8px}
   .tbl>table{min-width:620px}
   .card .tbl>table{min-width:0}
@@ -280,10 +299,10 @@ details.why p{margin-top:8px}
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Parties du site">
-  <button type="button" role="tab" data-tab="config" aria-controls="sec-build check-sec ai-sec">🛠 Configurateur</button>
-  <button type="button" role="tab" data-tab="classement" aria-controls="sec-rank">🏆 Classement prix/perf</button>
-  <button type="button" role="tab" data-tab="configs" aria-controls="sec-presets">📦 Configs prêtes</button>
-  <button type="button" role="tab" data-tab="conseils" aria-controls="sec-hs sec-hist sec-safe">🛡 Conseils d'achat</button>
+  <button type="button" role="tab" data-tab="config" aria-controls="sec-build check-sec ai-sec"><span class="ti" aria-hidden="true">🛠</span> <span class="tl">Configurateur</span><span class="ts">Config</span></button>
+  <button type="button" role="tab" data-tab="classement" aria-controls="sec-rank"><span class="ti" aria-hidden="true">🏆</span> <span class="tl">Classement prix/perf</span><span class="ts">Classement</span></button>
+  <button type="button" role="tab" data-tab="configs" aria-controls="sec-presets"><span class="ti" aria-hidden="true">📦</span> <span class="tl">Configs prêtes</span><span class="ts">Prêtes</span></button>
+  <button type="button" role="tab" data-tab="conseils" aria-controls="sec-hs sec-hist sec-safe"><span class="ti" aria-hidden="true">🛡</span> <span class="tl">Conseils d'achat</span><span class="ts">Conseils</span></button>
 </nav>
 
 <!-- CONFIGURATEUR -->
@@ -502,7 +521,7 @@ details.why p{margin-top:8px}
   <p><strong>Sources.</strong> <a href="https://www.racingtech.fr/fr/cote">racingtech.fr</a> · <a href="https://www.comparateur-gamer.fr">comparateur-gamer.fr</a> · <a href="https://zeus-pc.com/benchmark/cpu-benchmark/amd/benchmark-amd-ryzen-5-5600x/">Zeus-PC (ventes réelles 5600X)</a> · <a href="https://zeus-pc.com/benchmark/cpu-benchmark/amd/benchmark-amd-ryzen-7-5800x3d/">Zeus-PC (5800X3D)</a> · <a href="https://www.ldlc.com/fr-lu/fiche/PB00728506.html">LDLC (Elite 302)</a> · <a href="https://www.clubic.com/carte-graphique/test-25028-test-sapphire-nitro-amd-radeon-rx-6800-un-outsider-avec-lequel-compter.html">Clubic (Nitro+ RX 6800)</a> · <a href="https://friptadium.com/blogs/actualites/livraison-leboncoin-modes-tarifs">frais Leboncoin 2026</a> · <a href="https://www.leboncoin.fr/ck/accessoires_informatique/6700-xt/p-2">cartes HS</a></p>
 </footer>
 </div>
-<button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat">💬 Poser une question</button>
+<button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat"><svg class="fi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ft"> Poser une question</span></button>
 <div class="chat" id="chat" role="dialog" aria-label="Chat avec l'assistant PC" hidden>
   <div class="chat-head"><strong>Assistant PC</strong><span class="small muted sp" id="chat-mode">connaît les offres et ta config</span><button type="button" id="chat-clear" title="Nouvelle conversation" aria-label="Nouvelle conversation">↺</button><button type="button" id="chat-x" aria-label="Fermer le chat">✕</button></div>
   <div class="chat-log" id="chat-log" aria-live="polite"><div class="msg a">Bonjour ! Je suis l'assistant du site (des calculs automatiques, pas une IA) : je réponds instantanément en calculant avec toutes les annonces, les FPS et le vérificateur de compatibilité, sans compte ni Internet. Essaie « meilleure config sous 650 € » ou « RX 6800 ou RTX 3070 ? ».</div></div>
@@ -881,7 +900,8 @@ const bins=document.getElementById("bins");
 CATS.forEach(c=>{
   const b=document.createElement("div"); b.className="bin";
   if(c.head){const h=document.createElement("h3");h.className="group-head";h.textContent=c.head;bins.appendChild(h);}
-  b.innerHTML=`<div class="bin-head"><h3>${c.label}</h3></div><div class="opts" role="group" aria-label="${c.label}"></div>`;
+  b.classList.add("fold");
+  b.innerHTML=`<div class="bin-head"><h3>${c.label}</h3><button type="button" class="unfold" aria-expanded="false"></button></div><div class="opts" role="group" aria-label="${c.label}"></div>`;
   const opts=b.querySelector(".opts");
   [...c.items].sort((a,b)=>isRisky(a)-isRisky(b)).forEach(i=>{
     const d=document.createElement("div"); d.className="opt";
@@ -984,7 +1004,22 @@ function applyFilters(){
     b.classList.toggle("empty",!any);
   });
   document.getElementById("f-count").textContent=`${shown} offres affichées sur ${all}. La pièce sélectionnée reste toujours visible.`;
+  document.getElementById("bins").classList.toggle("q",!!F.q);
+  foldLabels();
 }
+function foldLabels(){
+  document.querySelectorAll("#bins .bin").forEach(b=>{
+    const n=b.querySelectorAll(".opt:not(.hide):not(.on)").length, f=b.classList.contains("fold"), u=b.querySelector(".unfold");
+    u.hidden=!n&&f; u.setAttribute("aria-expanded",String(!f));
+    u.textContent=f?`Voir ${n>1?`les ${n} autres choix`:"l'autre choix"} ▾`:"Réduire ▴";
+  });
+}
+document.getElementById("bins").addEventListener("click",e=>{
+  const u=e.target.closest(".unfold"); if(!u) return;
+  const b=u.closest(".bin"), f=!b.classList.contains("fold");
+  b.classList.toggle("fold",f); foldLabels();
+  if(f&&b.getBoundingClientRect().top<0) b.scrollIntoView({block:"start"});
+});
 document.getElementById("f-q").addEventListener("input",e=>{F.q=norm(e.target.value.trim());applyFilters();});
 document.getElementById("f-max").addEventListener("change",e=>{F.max=+e.target.value;applyFilters();});
 [["f-dimm","dimm"],["f-slots","slots"],["f-idf","idf"],["f-safe","safe"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>{F[k]=e.target.checked;applyFilters();}));
@@ -1581,7 +1616,7 @@ document.getElementById("ai-copy").addEventListener("click",()=>copyText(outEl.t
 /* Chat */
 const chat=document.getElementById("chat"),fab=document.getElementById("chat-fab"),log=document.getElementById("chat-log"),cq=document.getElementById("chat-q"),send=document.getElementById("chat-send");
 let turns=[],cctl=null;
-function openChat(v){chat.hidden=!v;fab.setAttribute("aria-expanded",String(v));fab.textContent=v?"✕ Fermer le chat":"💬 Poser une question";if(v)cq.focus();}
+function openChat(v){chat.hidden=!v;fab.classList.toggle("open",v);fab.setAttribute("aria-expanded",String(v));fab.innerHTML=v?'<svg class="fi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ft"> Fermer le chat</span>':'<svg class="fi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ft"> Poser une question</span>';if(v)cq.focus();}
 fab.addEventListener("click",()=>openChat(chat.hidden));
 document.getElementById("chat-x").addEventListener("click",()=>{openChat(false);fab.focus();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!chat.hidden){openChat(false);fab.focus();}});
