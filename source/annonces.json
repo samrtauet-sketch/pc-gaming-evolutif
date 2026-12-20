@@ -1,5 +1,5 @@
 {
-"mise_a_jour": "2026-12-19",
+"mise_a_jour": "2026-12-20",
 "categories": [
 {"key": "cpu", "label": "Processeur", "items": [
   {"id": "c3600v", "n": "Ryzen 5 3600 + ventirad AMD d'origine", "src": "vinted", "price": 70, "port": 3.9, "est": 1, "where": "Vinted (prix du 04/12)", "age": "5 j", "seller": "4,6/5 (100 avis)", "url": "https://www.vinted.fr/items/11014376461-ryzen-5-3600-ventirad", "cote": 65, "cpuF": 1, "watt": 65, "cooler": true, "risk": "annonce vendue (« Enlevé » le 18/12, vérifiée le 19/12)", "note": "Annonce en français, vendeur avec 100 avis."},
